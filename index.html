@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Base — нейросеть, обученная с нуля</title>
+<meta name="description" content="Nova Base — маленькая языковая модель на 114 млн параметров, обученная с нуля: свой токенизатор, 2 млрд токенов на TPU, свои диалоги. Поговорите с ней прямо в браузере.">
+<meta property="og:title" content="Nova Base — нейросеть, обученная с нуля">
+<meta property="og:description" content="114 млн параметров, 2 млрд токенов, TPU v5e. Поговорите с ней прямо в браузере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23ffd9a8'/%3E%3Cstop offset='1' stop-color='%23ff6a3d' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M32 6l4 22 22 4-22 4-4 22-4-22-22-4 22-4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d; --bg2:#0d0d18; --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.09);
+  --text:#eceaf4; --muted:#9a97ad; --dim:#6b6880;
+  --hot:#ff7a45; --warm:#ffc27a; --cool:#8b7bff; --ice:#6fd6ff;
+  --grad:linear-gradient(100deg,#ffd29a 0%,#ff7a45 35%,#c45cff 70%,#6fd6ff 100%);
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(90px);opacity:.55}
+.glow.a{width:620px;height:620px;left:-180px;top:-220px;background:radial-gradient(circle,#ff6a3d 0%,transparent 65%);animation:drift 18s ease-in-out infinite alternate}
+.glow.b{width:700px;height:700px;right:-260px;top:20vh;background:radial-gradient(circle,#6b4bff 0%,transparent 65%);animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.12)}}
+main,nav,footer{position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+nav{position:sticky;top:0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(7,7,13,.6);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Unbounded,sans-serif;text-decoration:none;letter-spacing:.3px}
+.logo .star{width:26px;height:26px}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--muted)}
+nav .links a{text-decoration:none;transition:color .2s}
+nav .links a:hover{color:var(--text)}
+@media(max-width:720px){nav .links a.hide-sm{display:none}}
+
+.hero{padding:96px 0 40px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13px;color:var(--muted)}
+.pill b{color:var(--warm);font-weight:600}
+.nova{width:132px;height:132px;margin:34px auto 8px;position:relative}
+.nova .core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffe2bd 18%,#ff8a4c 42%,rgba(196,92,255,.35) 62%,transparent 72%);animation:pulse 4s ease-in-out infinite}
+.nova .rays{position:absolute;inset:-40px;background:conic-gradient(from 0deg,transparent 0 10%,rgba(255,200,150,.35) 12%,transparent 14% 35%,rgba(160,130,255,.3) 37%,transparent 39% 60%,rgba(255,170,120,.3) 62%,transparent 64% 85%,rgba(120,210,255,.28) 87%,transparent 89%);border-radius:50%;filter:blur(6px);animation:spin 26s linear infinite;mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.15)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font:800 clamp(48px,9vw,104px)/1 Unbounded,sans-serif;margin:18px 0 0;letter-spacing:-2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lead{max-width:640px;margin:22px auto 0;font-size:clamp(17px,2.2vw,20px);color:var(--muted)}
+.lead strong{color:var(--text);font-weight:600}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:14px;font:600 15px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.2)}
+.btn.primary{background:var(--grad);border:0;color:#16121c;background-size:160% auto}
+.btn.primary:hover{background-position:right center}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:72px 0 0}
+.stat{padding:22px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-align:left}
+.stat .n{font:700 30px Unbounded,sans-serif;letter-spacing:-.5px}
+.stat .n small{font-size:16px;color:var(--muted);font-weight:500;margin-left:3px}
+.stat .l{color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+section{padding:84px 0 0}
+.eyebrow{font:500 13px "JetBrains Mono",monospace;color:var(--warm);letter-spacing:1.5px;text-transform:uppercase}
+h2{font:700 clamp(30px,4.6vw,46px)/1.1 Unbounded,sans-serif;margin:12px 0 14px;letter-spacing:-1px}
+.sub{color:var(--muted);max-width:640px;margin:0}
+
+/* chat */
+.chat{margin-top:34px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(20,18,34,.85),rgba(12,11,22,.9));box-shadow:0 30px 80px -30px rgba(120,80,255,.35),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden;display:flex;flex-direction:column;height:min(720px,82vh)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.avatar{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffd2a0 25%,#ff7a45 55%,#7a4bff 100%);box-shadow:0 0 18px rgba(255,122,69,.5)}
+.chat-head .who b{display:block;font-weight:600}
+.status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.dot.on{background:#3ddc84;box-shadow:0 0 10px #3ddc84}
+.dot.wait{background:var(--warm);animation:blink 1s ease-in-out infinite}
+.dot.off{background:#ff5b5b}
+@keyframes blink{50%{opacity:.25}}
+.chat-head .tools{margin-left:auto;display:flex;gap:8px}
+.icon-btn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;padding:7px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+.icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.msgs{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.msg{max-width:min(720px,88%);animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#ff8a4c,#c45cff);color:#fff;padding:12px 16px;border-radius:18px 18px 4px 18px;white-space:pre-wrap;word-wrap:break-word}
+.msg.bot{align-self:flex-start;color:var(--text)}
+.msg.bot .body{padding:2px 2px;word-wrap:break-word}
+.msg.bot .body p{margin:0 0 10px}
+.msg.bot .body p:last-child{margin:0}
+.msg.bot code{font:14px "JetBrains Mono",monospace;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px}
+.msg.bot pre{background:#0a0a14;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto;margin:8px 0}
+.msg.bot pre code{background:none;padding:0;font-size:13.5px;line-height:1.55}
+.think{margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.think summary{cursor:pointer;list-style:none;padding:9px 14px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;user-select:none}
+.think summary::-webkit-details-marker{display:none}
+.think summary:before{content:"✦";color:var(--warm)}
+.think[open] summary{border-bottom:1px solid var(--line)}
+.think pre{margin:0;border:0;background:none;padding:12px 14px;font:13px/1.6 "JetBrains Mono",monospace;color:#b9b5cc;white-space:pre-wrap}
+.typing{display:inline-flex;gap:5px;padding:8px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bob 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{30%{transform:translateY(-5px);opacity:1}0%,60%,100%{opacity:.35}}
+.cursor:after{content:"▍";color:var(--hot);animation:blink 1s steps(1) infinite;margin-left:1px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:520px}
+.empty h3{font:700 22px Unbounded,sans-serif;color:var(--text);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:99px;font:500 14px Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.chip:hover{border-color:rgba(255,160,110,.55);background:rgba(255,122,69,.08)}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;max-height:160px;min-height:52px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:15px/1.45 Inter,sans-serif;outline:none;transition:border-color .2s}
+.composer textarea:focus{border-color:rgba(255,160,110,.6)}
+.send{width:52px;height:52px;border-radius:16px;border:0;background:var(--grad);background-size:160% auto;color:#16121c;cursor:pointer;display:grid;place-items:center;flex:none;transition:opacity .2s}
+.send:disabled{opacity:.35;cursor:default}
+.send svg{width:22px;height:22px}
+.note{font-size:12.5px;color:var(--dim);text-align:center;padding:0 14px 12px}
+
+/* train */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.step{padding:24px 22px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);position:relative;overflow:hidden}
+.step .k{font:500 12px "JetBrains Mono",monospace;color:var(--dim)}
+.step h4{font:700 18px/1.25 Unbounded,sans-serif;margin:10px 0 8px}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+.step .tag{display:inline-block;margin-top:14px;font:500 12px "JetBrains Mono",monospace;color:var(--warm);background:rgba(255,194,122,.08);border:1px solid rgba(255,194,122,.2);padding:3px 9px;border-radius:99px}
+@media(max-width:920px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.steps{grid-template-columns:1fr}}
+
+.chartcard{margin-top:14px;padding:26px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);display:grid;grid-template-columns:280px 1fr;gap:26px;align-items:center}
+.chartcard h4{font:700 20px Unbounded,sans-serif;margin:0 0 8px}
+.chartcard p{color:var(--muted);margin:0;font-size:14.5px}
+.chartcard svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.chartcard{grid-template-columns:1fr}}
+
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
+.col{padding:26px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.col h4{font:700 18px Unbounded,sans-serif;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.col ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.col li{display:flex;gap:11px;color:var(--muted);font-size:15px}
+.col li b{color:var(--text);font-weight:600}
+.col li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-top:9px;background:var(--c)}
+.col.good{--c:#3ddc84}.col.bad{--c:var(--hot)}
+@media(max-width:760px){.honest{grid-template-columns:1fr}}
+
+footer{margin-top:100px;border-top:1px solid var(--line);padding:34px 0 50px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer .links{margin-left:auto;display:flex;gap:18px}
+footer a{text-decoration:none;color:var(--muted)}
+footer a:hover{color:var(--text)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="glow a"></div><div class="glow b"></div>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg class="star" viewBox="0 0 64 64"><defs><radialGradient id="lg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg)"/><path d="M32 6l4 22 22 4-22 4-4 22-4-22-22-4 22-4z" fill="#fff"/></svg>Nova Base</a>
+  <div class="links">
+    <a href="#chat">Чат</a>
+    <a href="#how" class="hide-sm">Как обучали</a>
+    <a href="#honest" class="hide-sm">Честно о ней</a>
+    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Модель ↗</a>
+  </div>
+</div></nav>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="pill">✦ Обучена с нуля · <b>свой токенизатор, свои данные, свои веса</b></span>
+    <div class="nova"><div class="rays"></div><div class="core"></div></div>
+    <h1>Nova Base</h1>
+    <p class="lead">Маленькая языковая модель на <strong>114 миллионов параметров</strong>. Не дообученная чужая — выращенная с чистого листа: от первого токена до умения поддержать разговор и посчитать столбиком.</p>
+    <div class="cta">
+      <a class="btn primary" href="#chat">Поговорить с Nova →</a>
+      <a class="btn" href="#how">Как её обучали</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">114<small>M</small></div><div class="l">параметров, 24 слоя</div></div>
+      <div class="stat"><div class="n">2<small>млрд</small></div><div class="l">токенов прочитано</div></div>
+      <div class="stat"><div class="n">169<small>тыс.</small></div><div class="l">диалогов, чтобы стать помощницей</div></div>
+      <div class="stat"><div class="n">~12<small>ч</small></div><div class="l">на одном Google TPU v5e</div></div>
+    </div>
+  </div>
+
+  <section id="chat"><div class="wrap">
+    <div class="eyebrow">// живой чат</div>
+    <h2>Спросите что-нибудь</h2>
+    <p class="sub">Модель отвечает прямо сейчас на бесплатном сервере. Если сайт давно никто не открывал, ей нужна примерно минута, чтобы проснуться.</p>
+    <div class="chat">
+      <div class="chat-head">
+        <div class="avatar"></div>
+        <div class="who"><b>Nova Base</b><span class="status"><span class="dot wait" id="dot"></span><span id="statusText">подключаюсь…</span></span></div>
+        <div class="tools"><button class="icon-btn" id="clear" title="Начать заново">Новый чат</button></div>
+      </div>
+      <div class="msgs" id="msgs">
+        <div class="empty" id="empty">
+          <div class="avatar" style="width:54px;height:54px;margin:0 auto"></div>
+          <h3>Привет, я Nova</h3>
+          <div>Лучше всего я считаю столбиком и отвечаю на простые вопросы. Попробуйте:</div>
+          <div class="chips">
+            <button class="chip">Сколько будет 4857 + 3968?</button>
+            <button class="chip">Умножь 48 на 27</button>
+            <button class="chip">Сколько будет 15% от 340?</button>
+            <button class="chip">Что такое фотосинтез?</button>
+            <button class="chip">Столица Австралии?</button>
+            <button class="chip">Кто ты?</button>
+          </div>
+        </div>
+      </div>
+      <form class="composer" id="form">
+        <textarea id="input" rows="1" placeholder="Напишите сообщение…" autocomplete="off"></textarea>
+        <button class="send" id="send" type="submit" title="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </form>
+      <div class="note">Nova Base — экспериментальная модель: может ошибаться и выдумывать. Не используйте её ответы для важных решений.</div>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <div class="eyebrow">// путь от нуля</div>
+    <h2>Как её обучали</h2>
+    <p class="sub">Всё — своими силами: данные, токенизатор, код обучения на JAX и экспорт. Архитектура совместима с Qwen3, поэтому модель запускается и на Mac (MLX), и здесь, на обычном процессоре.</p>
+    <div class="steps">
+      <div class="step"><div class="k">01</div><h4>Свой токенизатор</h4><p>BPE на 16 384 токена, обученный на русских и английских текстах. Каждая цифра — отдельный токен, чтобы модель видела разряды.</p><span class="tag">16k словарь</span></div>
+      <div class="step"><div class="k">02</div><h4>Предобучение</h4><p>Русская Википедия, русский веб FineWeb-2, учебный английский FineWeb-Edu, Python-код и примеры счёта столбиком.</p><span class="tag">3 814 шагов · 2 млрд токенов</span></div>
+      <div class="step"><div class="k">03</div><h4>Учим быть помощницей</h4><p>169 тысяч диалогов: открытые наборы инструкций на русском, математика с рассуждением «по шагам» и ответы о себе.</p><span class="tag">295 шагов · SFT</span></div>
+      <div class="step"><div class="k">04</div><h4>Мысли перед ответом</h4><p>Как большие модели, Nova сначала коротко рассуждает в блоке <code style="font-size:13px">&lt;think&gt;</code>, а потом отвечает. Откройте «Размышления» над ответом.</p><span class="tag">reasoning</span></div>
+    </div>
+    <div class="chartcard">
+      <div><h4>Кривая обучения</h4><p>Ошибка предсказания следующего токена (loss) во время предобучения. В конце скорость обучения плавно снижается — и loss ныряет вниз.</p></div>
+      <svg id="chart" viewBox="0 0 640 220" role="img" aria-label="График loss: 3,20 на шаге 500 и 2,27 в конце обучения"></svg>
+    </div>
+  </div></section>
+
+  <section id="honest"><div class="wrap">
+    <div class="eyebrow">// без прикрас</div>
+    <h2>Честно о ней</h2>
+    <p class="sub">114 млн параметров — примерно в 15 раз меньше, чем у Qwen3 1,7B, а это уже одна из самых маленьких «настоящих» моделей-помощниц. Вот чего от неё ждать.</p>
+    <div class="honest">
+      <div class="col good"><h4>Получается</h4><ul>
+        <li><span><b>Счёт столбиком</b> — сложение, вычитание, умножение, с пошаговым объяснением</span></li>
+        <li><span><b>Проценты</b> и простые задачи</span></li>
+        <li><span><b>Приветствия и разговор о себе</b></span></li>
+        <li><span><b>Простые факты</b> — столицы, понятия из школьной программы</span></li>
+        <li><span><b>Скорость</b> — отвечает почти мгновенно</span></li>
+      </ul></div>
+      <div class="col bad"><h4>Путается</h4><ul>
+        <li><span><b>Редкие факты</b> — легко перепутает автора книги или длину реки</span></li>
+        <li><span><b>Код</b> — иногда пишет верно, иногда выдумывает</span></li>
+        <li><span><b>Длинные ответы</b> — может начать ходить по кругу (сайт это обрывает)</span></li>
+        <li><span><b>Уравнения</b> — пока решает плохо</span></li>
+        <li><span><b>О себе</b> — её учили для приложения на Mac, поэтому она иногда уверена, что умеет рисовать и слышать голос</span></li>
+      </ul></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Nova Base · обучена с нуля, 2026</span>
+  <div class="links">
+    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Модель на Hugging Face</a>
+    <a href="https://huggingface.co/spaces/zyrex66/nova-base" target="_blank" rel="noopener">Space</a>
+    <a href="https://github.com/yar1kk666/nova-base" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div></footer>
+
+<script>
+const API = new URLSearchParams(location.search).get("api") ?? (location.hostname.endsWith(".hf.space") ? "" : "https://zyrex66-nova-base.hf.space");
+const $ = s => document.querySelector(s);
+const msgsEl = $("#msgs"), input = $("#input"), sendBtn = $("#send"), dot = $("#dot"), statusText = $("#statusText");
+let history = [], busy = false, ctrl = null, online = false;
+
+/* ---------- звёзды ---------- */
+(() => {
+  const c = $("#stars"), x = c.getContext("2d"); let W, H, S = [];
+  function size() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+    S = Array.from({length: Math.round(innerWidth * innerHeight / 5200)}, () => ({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + .2, p: Math.random() * 6.28, s: Math.random() * .02 + .004})); }
+  function draw() { x.clearRect(0, 0, W, H); for (const s of S) { s.p += s.s; x.globalAlpha = .25 + .55 * (.5 + .5 * Math.sin(s.p)); x.fillStyle = "#fff"; x.beginPath(); x.arc(s.x, s.y, s.r * devicePixelRatio, 0, 6.28); x.fill(); }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(draw); }
+  addEventListener("resize", size); size(); draw();
+})();
+
+/* ---------- график loss ---------- */
+(() => {
+  const pts = [[500,3.20],[1000,2.71],[1600,2.53],[1800,2.60],[2100,2.53],[2500,2.54],[2820,2.42],[3100,2.41],[3180,2.36],[3800,2.27]]; // реальные точки из журнала обучения
+  const W = 640, H = 220, L = 40, R = 14, T = 14, B = 30, x0 = 0, x1 = 3814, y0 = 2.1, y1 = 3.4;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  let g = "";
+  for (const v of [2.2, 2.6, 3.0, 3.4]) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L - 8}" y="${Y(v) + 4}" fill="#6b6880" font-size="11" text-anchor="end" font-family="JetBrains Mono">${v.toFixed(1)}</text>`;
+  for (const v of [0, 1000, 2000, 3000, 3814]) g += `<text x="${X(v)}" y="${H - 8}" fill="#6b6880" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${v === 3814 ? "3814" : v}</text>`;
+  const last = pts[pts.length - 1];
+  $("#chart").innerHTML = `<defs><linearGradient id="lgr" x1="0" x2="1"><stop offset="0" stop-color="#ffd29a"/><stop offset=".45" stop-color="#ff7a45"/><stop offset="1" stop-color="#c45cff"/></linearGradient>
+    <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></linearGradient></defs>${g}
+    <rect x="${X(3050)}" y="${T}" width="${X(3814) - X(3050)}" height="${H - T - B}" fill="rgba(139,123,255,.07)"/><text x="${X(3432)}" y="${T + 14}" fill="#8b7bff" font-size="11" text-anchor="middle" font-family="JetBrains Mono">спуск lr</text>
+    <path d="${d} L ${X(last[0])} ${H - B} L ${X(pts[0][0])} ${H - B} Z" fill="url(#fill)"/>
+    <path d="${d}" fill="none" stroke="url(#lgr)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="#c45cff"/><text x="${X(last[0]) - 8}" y="${Y(last[1]) - 10}" fill="#eceaf4" font-size="12" text-anchor="end" font-family="JetBrains Mono">2.27</text>`;
+})();
+
+/* ---------- статус сервера ---------- */
+function setStatus(kind, text) { dot.className = "dot " + kind; statusText.textContent = text; }
+async function ping(tries = 0) {
+  try {
+    const r = await fetch(API + "/api/health", {cache: "no-store", signal: AbortSignal.timeout(15000)});
+    if (!r.ok) throw 0;
+    online = true; setStatus("on", "онлайн");
+  } catch {
+    online = false;
+    if (tries < 40) { setStatus("wait", tries ? "просыпается… это бывает до минуты" : "подключаюсь…"); setTimeout(() => ping(tries + 1), 5000); }
+    else setStatus("off", "сервер недоступен — попробуйте позже");
+  }
+}
+ping();
+
+/* ---------- отрисовка ---------- */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function md(src) {
+  const parts = src.split(/```/);
+  return parts.map((p, i) => {
+    if (i % 2) { const code = p.replace(/^[\w+-]*\n/, ""); return `<pre><code>${esc(code.replace(/\n$/, ""))}</code></pre>`; }
+    return esc(p).replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .split(/\n{2,}/).map(t => t.trim() ? `<p>${t.trim().replace(/\n/g, "<br>")}</p>` : "").join("");
+  }).join("");
+}
+function split(raw) {
+  let think = "", ans = raw, thinking = false;
+  const a = raw.indexOf("<think>");
+  if (a !== -1) {
+    const b = raw.indexOf("</think>", a);
+    if (b === -1) { think = raw.slice(a + 7); ans = ""; thinking = true; }
+    else { think = raw.slice(a + 7, b); ans = raw.slice(b + 8); }
+  }
+  return {think: think.trim(), ans: ans.replace(/^\s+/, ""), thinking};
+}
+function addUser(t) { const d = document.createElement("div"); d.className = "msg user"; d.textContent = t; msgsEl.appendChild(d); }
+function addBot() {
+  const d = document.createElement("div"); d.className = "msg bot";
+  d.innerHTML = `<details class="think" hidden><summary>Размышления</summary><pre></pre></details><div class="body"><span class="typing"><i></i><i></i><i></i></span></div>`;
+  msgsEl.appendChild(d); return d;
+}
+function renderBot(el, raw, done) {
+  const {think, ans, thinking} = split(raw);
+  const det = el.querySelector(".think"), body = el.querySelector(".body");
+  if (think) { det.hidden = false; det.querySelector("pre").textContent = think; det.querySelector("summary").textContent = thinking ? "Думает…" : "Размышления"; if (thinking) det.open = true; else if (!done && det.dataset.closed !== "1") { det.open = false; det.dataset.closed = "1"; } }
+  if (ans) { body.innerHTML = md(ans); if (!done) body.lastElementChild?.classList.add("cursor"); }
+  else if (done) body.innerHTML = "<p style='color:var(--muted)'>…</p>";
+}
+const nearBottom = () => msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120;
+const toBottom = () => { msgsEl.scrollTop = msgsEl.scrollHeight; };
+
+/* ---------- отправка ---------- */
+async function send(text) {
+  text = text.trim(); if (!text || busy) return;
+  $("#empty")?.remove();
+  addUser(text); history.push({role: "user", content: text});
+  input.value = ""; autosize(); toBottom();
+  const el = addBot(); toBottom();
+  busy = true; setBtn();
+  ctrl = new AbortController(); let raw = "";
+  try {
+    const r = await fetch(API + "/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({messages: history}), signal: ctrl.signal});
+    if (!r.ok || !r.body) throw new Error("HTTP " + r.status);
+    if (!online) { online = true; setStatus("on", "онлайн"); }
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    while (true) {
+      const {value, done} = await rd.read(); if (done) break;
+      raw += dec.decode(value, {stream: true});
+      const stick = nearBottom(); renderBot(el, raw, false); if (stick) toBottom();
+    }
+    renderBot(el, raw, true);
+    history.push({role: "assistant", content: split(raw).ans || raw});
+  } catch (e) {
+    if (e.name === "AbortError") { renderBot(el, raw, true); if (raw) history.push({role: "assistant", content: split(raw).ans || raw}); }
+    else { history.pop(); el.querySelector(".body").innerHTML = `<p style="color:#ff8f7a">Не получилось достучаться до модели — возможно, сервер ещё просыпается. Подождите минуту и отправьте снова.</p>`; ping(1); }
+  } finally { busy = false; ctrl = null; setBtn(); toBottom(); input.focus(); }
+}
+function setBtn() {
+  sendBtn.innerHTML = busy ? `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+  sendBtn.title = busy ? "Остановить" : "Отправить";
+  sendBtn.disabled = !busy && !input.value.trim();
+}
+function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; setBtn(); }
+$("#form").addEventListener("submit", e => { e.preventDefault(); busy ? ctrl?.abort() : send(input.value); });
+input.addEventListener("input", autosize);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(input.value); } });
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => send(b.textContent)));
+$("#clear").addEventListener("click", () => { ctrl?.abort(); history = []; location.hash = "chat"; msgsEl.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.id = "empty"; e.innerHTML = `<div class="avatar" style="width:54px;height:54px;margin:0 auto"></div><h3>Новый разговор</h3><div>О чём поговорим?</div>`; msgsEl.appendChild(e); input.focus(); });
+setBtn();
+</script>
+</body>
+</html>
