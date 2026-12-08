@@ -3,25 +3,23 @@
 A small **114M-parameter** language model trained from scratch: its own tokenizer, pre-training on 2B tokens (Google TPU v5e), and assistant fine-tuning on 169K conversations. Qwen3-compatible architecture. Trained mostly on Russian text.
 
 - 🌐 Website: https://yar1kk666.github.io/nova-base/ · https://nova-base.yar1kk.workers.dev
-- 💬 Live chat server: https://zyrex66-nova-base.hf.space
+- 🤗 Space: https://huggingface.co/spaces/zyrex66/nova-base
 - 🤗 Weights: https://huggingface.co/zyrex66/nova-base
 
 ## What's here
 
 | Path | What it is |
 |---|---|
-| `index.html` | the website (GitHub Pages and Cloudflare); its chat talks to the Hugging Face server |
-| `space/` | the chat server for the Hugging Face Space: FastAPI + transformers on CPU, streamed replies |
+| `index.html` | the whole website, including the chat. The model runs **in the visitor's browser** with transformers.js (WebGPU, or CPU as a fallback) — no server needed |
+| `hfspace/` | the same page packaged as a static Hugging Face Space |
 
 ## Run locally
 
 ```bash
-cd space
-pip install -r requirements.txt
-MODEL_ID=zyrex66/nova-base uvicorn app:app --port 7860
+python3 -m http.server 8000
 ```
 
-Then open http://localhost:7860.
+Then open http://localhost:8000. The first visit downloads the model (~270 MB) from Hugging Face; after that it's cached by the browser.
 
 ## Honest note
 

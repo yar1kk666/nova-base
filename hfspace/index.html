@@ -111,6 +111,12 @@ h2{font:700 clamp(30px,4.6vw,46px)/1.1 Unbounded,sans-serif;margin:12px 0 14px;l
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:99px;font:500 14px Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
 .chip .ru{font:600 10px "JetBrains Mono",monospace;color:var(--warm);border:1px solid rgba(255,194,122,.35);border-radius:6px;padding:1px 4px;margin-left:6px;vertical-align:2px}
+.loadbox{margin-top:18px}
+.loadbox .btn{padding:12px 20px}
+.loadbox .btn:disabled{cursor:default;opacity:.9;transform:none}
+.loadbox .bar{display:inline-block;width:120px;height:6px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden;vertical-align:middle;margin-left:8px}
+.loadbox .bar i{display:block;height:100%;width:0;background:#16121c;transition:width .3s}
+.loadhint{font-size:13px;color:var(--dim);margin-top:8px}
 .chip:hover{border-color:rgba(255,160,110,.55);background:rgba(255,122,69,.08)}
 .composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-end}
 .composer textarea{flex:1;resize:none;max-height:160px;min-height:52px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:15px/1.45 Inter,sans-serif;outline:none;transition:border-color .2s}
@@ -189,11 +195,11 @@ footer a:hover{color:var(--text)}
   <section id="chat"><div class="wrap">
     <div class="eyebrow">// live chat</div>
     <h2>Ask her anything</h2>
-    <p class="sub">The model runs live on a free server. If nobody has visited for a while, it needs about a minute to wake up. Nova was trained mostly on Russian text, so she often answers in Russian — math and code work in any language.</p>
+    <p class="sub">Nova runs <b style="color:var(--text)">entirely in your browser</b> — no server, nothing you type leaves your device. The first time, your browser downloads the model (~270 MB); after that it’s cached and starts in seconds. She was trained mostly on Russian text, so she often answers in Russian — math and code work in any language.</p>
     <div class="chat">
       <div class="chat-head">
         <div class="avatar"></div>
-        <div class="who"><b>Nova Base</b><span class="status"><span class="dot wait" id="dot"></span><span id="statusText">connecting…</span></span></div>
+        <div class="who"><b>Nova Base</b><span class="status"><span class="dot wait" id="dot"></span><span id="statusText">not loaded</span></span></div>
         <div class="tools"><button class="icon-btn" id="clear" title="Start over">New chat</button></div>
       </div>
       <div class="msgs" id="msgs">
@@ -201,6 +207,7 @@ footer a:hover{color:var(--text)}
           <div class="avatar" style="width:54px;height:54px;margin:0 auto"></div>
           <h3>Hi, I’m Nova</h3>
           <div>I’m best at step-by-step arithmetic and simple questions. Try one:</div>
+          <div class="loadbox"><button class="btn primary" id="loadbtn" type="button">Load Nova · 270 MB</button><div class="loadhint">or just pick a question — the model loads automatically</div></div>
           <div class="chips">
             <button class="chip">What is 4857 + 3968?</button>
             <button class="chip">Write a Python function that reverses a string.</button>
@@ -222,7 +229,7 @@ footer a:hover{color:var(--text)}
   <section id="how"><div class="wrap">
     <div class="eyebrow">// from zero</div>
     <h2>How she was trained</h2>
-    <p class="sub">Everything was built in-house: data pipeline, tokenizer, JAX training code and export. The architecture is Qwen3-compatible, so the same weights run on a Mac (MLX) and here, on a plain CPU.</p>
+    <p class="sub">Everything was built in-house: data pipeline, tokenizer, JAX training code and export. The architecture is Qwen3-compatible, so the same weights run on a Mac (MLX) and here, right in your browser (ONNX + transformers.js).</p>
     <div class="steps">
       <div class="step"><div class="k">01</div><h4>Own tokenizer</h4><p>A 16,384-token BPE trained on Russian and English text. Every digit is its own token, so the model can see place values.</p><span class="tag">16k vocab</span></div>
       <div class="step"><div class="k">02</div><h4>Pre-training</h4><p>Russian Wikipedia, Russian web from FineWeb-2, English educational web from FineWeb-Edu, Python code and worked arithmetic.</p><span class="tag">3,814 steps · 2B tokens</span></div>
@@ -245,12 +252,12 @@ footer a:hover{color:var(--text)}
         <li><span><b>Percentages</b> and simple word problems</span></li>
         <li><span><b>Small talk</b> and questions about herself</span></li>
         <li><span><b>Simple facts</b> — capitals, school-level concepts</span></li>
-        <li><span><b>Speed</b> — replies almost instantly</span></li>
+        <li><span><b>Privacy</b> — runs on your device; with a GPU (WebGPU) she replies very fast</span></li>
       </ul></div>
       <div class="col bad"><h4>Struggles with</h4><ul>
         <li><span><b>Less common facts</b> — easily mixes up a book’s author or the longest river</span></li>
         <li><span><b>Code</b> — sometimes right, sometimes invented</span></li>
-        <li><span><b>Long answers</b> — can start going in circles (the site cuts that off)</span></li>
+        <li><span><b>Long answers</b> — can start going in circles (the site cuts that off)</span></li><li><span><b>Phones</b> — the 270 MB model may be too heavy for older devices</span></li>
         <li><span><b>Equations</b> — not solving them well yet</span></li>
         <li><span><b>English</b> — she understands it, but often replies in Russian</span></li><li><span><b>Herself</b> — she was trained for a Mac app, so she sometimes believes she can draw pictures and hear your voice</span></li>
       </ul></div>
@@ -268,10 +275,11 @@ footer a:hover{color:var(--text)}
 </div></footer>
 
 <script>
-const API = new URLSearchParams(location.search).get("api") ?? (location.hostname.endsWith(".hf.space") ? "" : "https://zyrex66-nova-base.hf.space");
+const MODEL = "zyrex66/nova-base";
+const SYS = "Ты — Nova, умная помощница на Mac. Отвечай по-русски (или на языке вопроса), точно и по делу.";
 const $ = s => document.querySelector(s);
 const msgsEl = $("#msgs"), input = $("#input"), sendBtn = $("#send"), dot = $("#dot"), statusText = $("#statusText");
-let history = [], busy = false, ctrl = null, online = false;
+let history = [], busy = false, state = "idle", device = "", gen = null, worker = null, loading = null;
 
 /* ---------- stars ---------- */
 (() => {
@@ -301,20 +309,78 @@ let history = [], busy = false, ctrl = null, online = false;
     <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="#c45cff"/><text x="${X(last[0]) - 8}" y="${Y(last[1]) - 10}" fill="#eceaf4" font-size="12" text-anchor="end" font-family="JetBrains Mono">2.27</text>`;
 })();
 
-/* ---------- server status ---------- */
+/* ---------- model in the browser (transformers.js in a worker) ---------- */
 function setStatus(kind, text) { dot.className = "dot " + kind; statusText.textContent = text; }
-async function ping(tries = 0) {
+const WORKER_SRC = `
+import { AutoTokenizer, AutoModelForCausalLM, TextStreamer, InterruptableStoppingCriteria } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+let tok, model; const stopper = new InterruptableStoppingCriteria();
+self.onmessage = async ({data}) => {
   try {
-    const r = await fetch(API + "/api/health", {cache: "no-store", signal: AbortSignal.timeout(15000)});
-    if (!r.ok) throw 0;
-    online = true; setStatus("on", "online");
-  } catch {
-    online = false;
-    if (tries < 40) { setStatus("wait", tries ? "waking up… this can take a minute" : "connecting…"); setTimeout(() => ping(tries + 1), 5000); }
-    else setStatus("off", "server unavailable — try again later");
-  }
+    if (data.type === "load") {
+      tok = await AutoTokenizer.from_pretrained(data.model);
+      model = await AutoModelForCausalLM.from_pretrained(data.model, {dtype: "fp16", device: data.device, progress_callback: p => self.postMessage({type: "progress", p})});
+      self.postMessage({type: "ready"});
+    } else if (data.type === "generate") {
+      stopper.reset();
+      const inputs = tok.apply_chat_template(data.messages, {add_generation_prompt: true, return_dict: true});
+      const streamer = new TextStreamer(tok, {skip_prompt: true, skip_special_tokens: true, callback_function: t => self.postMessage({type: "token", t})});
+      await model.generate({...inputs, max_new_tokens: 512, do_sample: true, temperature: 0.3, top_p: 0.9, repetition_penalty: 1.1, streamer, stopping_criteria: stopper});
+      self.postMessage({type: "done"});
+    } else if (data.type === "stop") stopper.interrupt();
+  } catch (e) { self.postMessage({type: "error", message: String(e && e.message || e)}); }
+};`;
+async function pickDevice() {
+  const forced = new URLSearchParams(location.search).get("device");
+  if (forced) return forced;
+  try { const a = navigator.gpu && await navigator.gpu.requestAdapter(); if (a && a.features.has("shader-f16")) return "webgpu"; } catch {}
+  return "wasm";
 }
-ping();
+const files = {};
+function showProgress(p) {
+  if (p.status !== "progress" || !p.total) return;
+  files[p.file] = [p.loaded, p.total];
+  let l = 0, t = 0; for (const [a, b] of Object.values(files)) { l += a; t += b; }
+  const pct = Math.min(100, Math.round(l / t * 100));
+  setStatus("wait", `downloading the model… ${pct}% of ${Math.round(t / 1e6)} MB`);
+  const bar = $("#loadbar"); if (bar) bar.style.width = pct + "%";
+}
+function loadModel() {
+  if (loading) return loading;
+  state = "loading"; setStatus("wait", "starting…");
+  const lb = $("#loadbtn"); if (lb) { lb.disabled = true; lb.innerHTML = `Loading… <span class="bar"><i id="loadbar"></i></span>`; }
+  loading = (async () => {
+    device = await pickDevice();
+    worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], {type: "text/javascript"})), {type: "module"});
+    worker.onmessage = ({data}) => {
+      if (data.type === "progress") showProgress(data.p);
+      else if (data.type === "token") gen?.onToken(data.t);
+      else if (data.type === "done") gen?.onDone();
+      else if (data.type === "error") { if (gen) gen.onError(data.message); else loadFail(data.message); }
+      else if (data.type === "ready") loadOk();
+    };
+    await new Promise((res, rej) => { loadOk = () => res(); loadFail = m => rej(new Error(m)); worker.postMessage({type: "load", model: MODEL, device}); });
+    state = "ready"; localStorage.setItem("nova-loaded", "1");
+    setStatus("on", device === "webgpu" ? "ready · running on your GPU" : "ready · running on your CPU");
+    $("#loadbtn")?.closest(".loadbox")?.remove();
+  })().catch(e => {
+    state = "error"; loading = null; worker?.terminate(); worker = null;
+    setStatus("off", "couldn’t load the model in this browser");
+    const lb = $("#loadbtn"); if (lb) { lb.disabled = false; lb.textContent = "Try again"; }
+    console.error(e); throw e;
+  });
+  return loading;
+}
+let loadOk = () => {}, loadFail = () => {};
+setStatus("", "not loaded · runs in your browser");
+if (localStorage.getItem("nova-loaded")) loadModel().catch(() => {});
+
+function looping(raw) {  // a tiny model sometimes repeats itself — cut the answer when a line repeats
+  if (!raw.includes("</think>")) return false;
+  const parts = raw.split("</think>").pop().replace(/\. /g, ".\n").split("\n").slice(0, -1).map(x => x.trim()).filter(x => x.length > 20);
+  if (!parts.length) return false;
+  const last = parts[parts.length - 1], n = parts.filter(x => x === last).length;
+  return n >= 3 || (n >= 2 && last.length > 60);
+}
 
 /* ---------- rendering ---------- */
 const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
@@ -360,23 +426,22 @@ async function send(text) {
   input.value = ""; autosize(); toBottom();
   const el = addBot(); toBottom();
   busy = true; setBtn();
-  ctrl = new AbortController(); let raw = "";
+  let raw = "";
   try {
-    const r = await fetch(API + "/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({messages: history}), signal: ctrl.signal});
-    if (!r.ok || !r.body) throw new Error("HTTP " + r.status);
-    if (!online) { online = true; setStatus("on", "online"); }
-    const rd = r.body.getReader(), dec = new TextDecoder();
-    while (true) {
-      const {value, done} = await rd.read(); if (done) break;
-      raw += dec.decode(value, {stream: true});
-      const stick = nearBottom(); renderBot(el, raw, false); if (stick) toBottom();
-    }
+    if (state !== "ready") await loadModel();
+    await new Promise((res, rej) => {
+      gen = {
+        onToken: t => { raw += t; const stick = nearBottom(); renderBot(el, raw, false); if (stick) toBottom(); if (looping(raw)) worker.postMessage({type: "stop"}); },
+        onDone: res, onError: m => rej(new Error(m)),
+      };
+      worker.postMessage({type: "generate", messages: [{role: "system", content: SYS}, ...history.slice(-7)]});
+    });
     renderBot(el, raw, true);
     history.push({role: "assistant", content: split(raw).ans || raw});
   } catch (e) {
-    if (e.name === "AbortError") { renderBot(el, raw, true); if (raw) history.push({role: "assistant", content: split(raw).ans || raw}); }
-    else { history.pop(); el.querySelector(".body").innerHTML = `<p style="color:#ff8f7a">Couldn’t reach the model — the server may still be waking up. Wait a minute and send again.</p>`; ping(1); }
-  } finally { busy = false; ctrl = null; setBtn(); toBottom(); input.focus(); }
+    history.pop();
+    el.querySelector(".body").innerHTML = `<p style="color:#ff8f7a">Something went wrong: ${esc(String(e.message || e))}. Try a recent Chrome, Edge or Safari on a computer.</p>`;
+  } finally { gen = null; busy = false; setBtn(); toBottom(); input.focus(); }
 }
 function setBtn() {
   sendBtn.innerHTML = busy ? `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
@@ -385,11 +450,12 @@ function setBtn() {
   sendBtn.disabled = !busy && !input.value.trim();
 }
 function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; setBtn(); }
-$("#form").addEventListener("submit", e => { e.preventDefault(); busy ? ctrl?.abort() : send(input.value); });
+$("#form").addEventListener("submit", e => { e.preventDefault(); busy ? worker?.postMessage({type: "stop"}) : send(input.value); });
+$("#loadbtn").addEventListener("click", () => loadModel().catch(() => {}));
 input.addEventListener("input", autosize);
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(input.value); } });
 document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => send(b.dataset.q || b.textContent)));
-$("#clear").addEventListener("click", () => { ctrl?.abort(); history = []; location.hash = "chat"; msgsEl.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.id = "empty"; e.innerHTML = `<div class="avatar" style="width:54px;height:54px;margin:0 auto"></div><h3>New conversation</h3><div>What shall we talk about?</div>`; msgsEl.appendChild(e); input.focus(); });
+$("#clear").addEventListener("click", () => { if (busy) worker?.postMessage({type: "stop"}); history = []; location.hash = "chat"; msgsEl.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.id = "empty"; e.innerHTML = `<div class="avatar" style="width:54px;height:54px;margin:0 auto"></div><h3>New conversation</h3><div>What shall we talk about?</div>`; msgsEl.appendChild(e); input.focus(); });
 setBtn();
 </script>
 </body>
