@@ -2,7 +2,7 @@
 
 Маленькая языковая модель на **114 млн параметров**, обученная с нуля: свой токенизатор, предобучение на 2 млрд токенов (Google TPU v5e), обучение быть помощницей на 169 тыс. диалогов. Архитектура совместима с Qwen3.
 
-- 🌐 Сайт: https://yar1kk666.github.io/nova-base/
+- 🌐 Сайт: https://yar1kk666.github.io/nova-base/ · https://nova-base.yar1kk.workers.dev
 - 💬 Чат с моделью: https://zyrex66-nova-base.hf.space
 - 🤗 Веса: https://huggingface.co/zyrex66/nova-base
 
@@ -10,7 +10,7 @@
 
 | Папка | Что это |
 |---|---|
-| `index.html` | сайт (GitHub Pages и Cloudflare Pages) — чат обращается к серверу на Hugging Face |
+| `index.html` | сайт (GitHub Pages и Cloudflare) — чат обращается к серверу на Hugging Face |
 | `space/` | сервер чата для Hugging Face Space: FastAPI + transformers на CPU, ответы потоком |
 
 ## Запустить локально
