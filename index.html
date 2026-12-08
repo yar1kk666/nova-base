@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nova Base — нейросеть, обученная с нуля</title>
-<meta name="description" content="Nova Base — маленькая языковая модель на 114 млн параметров, обученная с нуля: свой токенизатор, 2 млрд токенов на TPU, свои диалоги. Поговорите с ней прямо в браузере.">
-<meta property="og:title" content="Nova Base — нейросеть, обученная с нуля">
-<meta property="og:description" content="114 млн параметров, 2 млрд токенов, TPU v5e. Поговорите с ней прямо в браузере.">
+<title>Nova Base — a language model trained from scratch</title>
+<meta name="description" content="Nova Base is a small 114M-parameter language model trained from scratch: its own tokenizer, 2B tokens on a TPU, its own chat data. Talk to it right in your browser.">
+<meta property="og:title" content="Nova Base — a language model trained from scratch">
+<meta property="og:description" content="114M parameters, 2B tokens, TPU v5e. Talk to it right in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23ffd9a8'/%3E%3Cstop offset='1' stop-color='%23ff6a3d' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M32 6l4 22 22 4-22 4-4 22-4-22-22-4 22-4z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +110,7 @@ h2{font:700 clamp(30px,4.6vw,46px)/1.1 Unbounded,sans-serif;margin:12px 0 14px;l
 .empty h3{font:700 22px Unbounded,sans-serif;color:var(--text);margin:14px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:99px;font:500 14px Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+.chip .ru{font:600 10px "JetBrains Mono",monospace;color:var(--warm);border:1px solid rgba(255,194,122,.35);border-radius:6px;padding:1px 4px;margin-left:6px;vertical-align:2px}
 .chip:hover{border-color:rgba(255,160,110,.55);background:rgba(255,122,69,.08)}
 .composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-end}
 .composer textarea{flex:1;resize:none;max-height:160px;min-height:52px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font:15px/1.45 Inter,sans-serif;outline:none;transition:border-color .2s}
@@ -160,107 +161,107 @@ footer a:hover{color:var(--text)}
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg class="star" viewBox="0 0 64 64"><defs><radialGradient id="lg"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg)"/><path d="M32 6l4 22 22 4-22 4-4 22-4-22-22-4 22-4z" fill="#fff"/></svg>Nova Base</a>
   <div class="links">
-    <a href="#chat">Чат</a>
-    <a href="#how" class="hide-sm">Как обучали</a>
-    <a href="#honest" class="hide-sm">Честно о ней</a>
-    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Модель ↗</a>
+    <a href="#chat">Chat</a>
+    <a href="#how" class="hide-sm">Training</a>
+    <a href="#honest" class="hide-sm">Limitations</a>
+    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Model ↗</a>
   </div>
 </div></nav>
 
 <main id="top">
   <div class="wrap hero">
-    <span class="pill">✦ Обучена с нуля · <b>свой токенизатор, свои данные, свои веса</b></span>
+    <span class="pill">✦ Trained from scratch · <b>own tokenizer, own data, own weights</b></span>
     <div class="nova"><div class="rays"></div><div class="core"></div></div>
     <h1>Nova Base</h1>
-    <p class="lead">Маленькая языковая модель на <strong>114 миллионов параметров</strong>. Не дообученная чужая — выращенная с чистого листа: от первого токена до умения поддержать разговор и посчитать столбиком.</p>
+    <p class="lead">A small language model with <strong>114 million parameters</strong>. Not a fine-tune of someone else’s model — grown from a blank slate, from the very first token to holding a conversation and doing long arithmetic.</p>
     <div class="cta">
-      <a class="btn primary" href="#chat">Поговорить с Nova →</a>
-      <a class="btn" href="#how">Как её обучали</a>
+      <a class="btn primary" href="#chat">Talk to Nova →</a>
+      <a class="btn" href="#how">How it was trained</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">114<small>M</small></div><div class="l">параметров, 24 слоя</div></div>
-      <div class="stat"><div class="n">2<small>млрд</small></div><div class="l">токенов прочитано</div></div>
-      <div class="stat"><div class="n">169<small>тыс.</small></div><div class="l">диалогов, чтобы стать помощницей</div></div>
-      <div class="stat"><div class="n">~12<small>ч</small></div><div class="l">на одном Google TPU v5e</div></div>
+      <div class="stat"><div class="n">114<small>M</small></div><div class="l">parameters, 24 layers</div></div>
+      <div class="stat"><div class="n">2<small>B</small></div><div class="l">tokens of pre-training</div></div>
+      <div class="stat"><div class="n">169<small>K</small></div><div class="l">conversations to become an assistant</div></div>
+      <div class="stat"><div class="n">~12<small>h</small></div><div class="l">on a single Google TPU v5e</div></div>
     </div>
   </div>
 
   <section id="chat"><div class="wrap">
-    <div class="eyebrow">// живой чат</div>
-    <h2>Спросите что-нибудь</h2>
-    <p class="sub">Модель отвечает прямо сейчас на бесплатном сервере. Если сайт давно никто не открывал, ей нужна примерно минута, чтобы проснуться.</p>
+    <div class="eyebrow">// live chat</div>
+    <h2>Ask her anything</h2>
+    <p class="sub">The model runs live on a free server. If nobody has visited for a while, it needs about a minute to wake up. Nova was trained mostly on Russian text, so she often answers in Russian — math and code work in any language.</p>
     <div class="chat">
       <div class="chat-head">
         <div class="avatar"></div>
-        <div class="who"><b>Nova Base</b><span class="status"><span class="dot wait" id="dot"></span><span id="statusText">подключаюсь…</span></span></div>
-        <div class="tools"><button class="icon-btn" id="clear" title="Начать заново">Новый чат</button></div>
+        <div class="who"><b>Nova Base</b><span class="status"><span class="dot wait" id="dot"></span><span id="statusText">connecting…</span></span></div>
+        <div class="tools"><button class="icon-btn" id="clear" title="Start over">New chat</button></div>
       </div>
       <div class="msgs" id="msgs">
         <div class="empty" id="empty">
           <div class="avatar" style="width:54px;height:54px;margin:0 auto"></div>
-          <h3>Привет, я Nova</h3>
-          <div>Лучше всего я считаю столбиком и отвечаю на простые вопросы. Попробуйте:</div>
+          <h3>Hi, I’m Nova</h3>
+          <div>I’m best at step-by-step arithmetic and simple questions. Try one:</div>
           <div class="chips">
-            <button class="chip">Сколько будет 4857 + 3968?</button>
-            <button class="chip">Умножь 48 на 27</button>
-            <button class="chip">Сколько будет 15% от 340?</button>
-            <button class="chip">Что такое фотосинтез?</button>
-            <button class="chip">Столица Австралии?</button>
-            <button class="chip">Кто ты?</button>
+            <button class="chip">What is 4857 + 3968?</button>
+            <button class="chip">Write a Python function that reverses a string.</button>
+            <button class="chip" data-q="Умножь 48 на 27">Multiply 48 by 27 <span class="ru">RU</span></button>
+            <button class="chip" data-q="Сколько будет 15% от 340?">15% of 340 <span class="ru">RU</span></button>
+            <button class="chip" data-q="Столица Австралии?">Capital of Australia <span class="ru">RU</span></button>
+            <button class="chip" data-q="Кто ты?">Who are you? <span class="ru">RU</span></button>
           </div>
         </div>
       </div>
       <form class="composer" id="form">
-        <textarea id="input" rows="1" placeholder="Напишите сообщение…" autocomplete="off"></textarea>
-        <button class="send" id="send" type="submit" title="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Type a message…" autocomplete="off"></textarea>
+        <button class="send" id="send" type="submit" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
-      <div class="note">Nova Base — экспериментальная модель: может ошибаться и выдумывать. Не используйте её ответы для важных решений.</div>
+      <div class="note">Nova Base is an experimental model: she makes mistakes and makes things up. Don’t rely on her answers for anything important.</div>
     </div>
   </div></section>
 
   <section id="how"><div class="wrap">
-    <div class="eyebrow">// путь от нуля</div>
-    <h2>Как её обучали</h2>
-    <p class="sub">Всё — своими силами: данные, токенизатор, код обучения на JAX и экспорт. Архитектура совместима с Qwen3, поэтому модель запускается и на Mac (MLX), и здесь, на обычном процессоре.</p>
+    <div class="eyebrow">// from zero</div>
+    <h2>How she was trained</h2>
+    <p class="sub">Everything was built in-house: data pipeline, tokenizer, JAX training code and export. The architecture is Qwen3-compatible, so the same weights run on a Mac (MLX) and here, on a plain CPU.</p>
     <div class="steps">
-      <div class="step"><div class="k">01</div><h4>Свой токенизатор</h4><p>BPE на 16 384 токена, обученный на русских и английских текстах. Каждая цифра — отдельный токен, чтобы модель видела разряды.</p><span class="tag">16k словарь</span></div>
-      <div class="step"><div class="k">02</div><h4>Предобучение</h4><p>Русская Википедия, русский веб FineWeb-2, учебный английский FineWeb-Edu, Python-код и примеры счёта столбиком.</p><span class="tag">3 814 шагов · 2 млрд токенов</span></div>
-      <div class="step"><div class="k">03</div><h4>Учим быть помощницей</h4><p>169 тысяч диалогов: открытые наборы инструкций на русском, математика с рассуждением «по шагам» и ответы о себе.</p><span class="tag">295 шагов · SFT</span></div>
-      <div class="step"><div class="k">04</div><h4>Мысли перед ответом</h4><p>Как большие модели, Nova сначала коротко рассуждает в блоке <code style="font-size:13px">&lt;think&gt;</code>, а потом отвечает. Откройте «Размышления» над ответом.</p><span class="tag">reasoning</span></div>
+      <div class="step"><div class="k">01</div><h4>Own tokenizer</h4><p>A 16,384-token BPE trained on Russian and English text. Every digit is its own token, so the model can see place values.</p><span class="tag">16k vocab</span></div>
+      <div class="step"><div class="k">02</div><h4>Pre-training</h4><p>Russian Wikipedia, Russian web from FineWeb-2, English educational web from FineWeb-Edu, Python code and worked arithmetic.</p><span class="tag">3,814 steps · 2B tokens</span></div>
+      <div class="step"><div class="k">03</div><h4>Becoming an assistant</h4><p>169K conversations: open Russian instruction datasets, step-by-step math with reasoning, and answers about herself.</p><span class="tag">295 steps · SFT</span></div>
+      <div class="step"><div class="k">04</div><h4>Thinks before answering</h4><p>Like the big models, Nova first reasons briefly inside a <code style="font-size:13px">&lt;think&gt;</code> block, then answers. Open “Thoughts” above a reply.</p><span class="tag">reasoning</span></div>
     </div>
     <div class="chartcard">
-      <div><h4>Кривая обучения</h4><p>Ошибка предсказания следующего токена (loss) во время предобучения. В конце скорость обучения плавно снижается — и loss ныряет вниз.</p></div>
-      <svg id="chart" viewBox="0 0 640 220" role="img" aria-label="График loss: 3,20 на шаге 500 и 2,27 в конце обучения"></svg>
+      <div><h4>Training curve</h4><p>Next-token prediction loss during pre-training. At the end the learning rate decays smoothly — and the loss dives.</p></div>
+      <svg id="chart" viewBox="0 0 640 220" role="img" aria-label="Loss chart: 3.20 at step 500, 2.27 at the end of training"></svg>
     </div>
   </div></section>
 
   <section id="honest"><div class="wrap">
-    <div class="eyebrow">// без прикрас</div>
-    <h2>Честно о ней</h2>
-    <p class="sub">114 млн параметров — примерно в 15 раз меньше, чем у Qwen3 1,7B, а это уже одна из самых маленьких «настоящих» моделей-помощниц. Вот чего от неё ждать.</p>
+    <div class="eyebrow">// no sugar-coating</div>
+    <h2>Honest limitations</h2>
+    <p class="sub">114M parameters is about 15× smaller than Qwen3 1.7B — already one of the smallest “real” assistant models. Here’s what to expect.</p>
     <div class="honest">
-      <div class="col good"><h4>Получается</h4><ul>
-        <li><span><b>Счёт столбиком</b> — сложение, вычитание, умножение, с пошаговым объяснением</span></li>
-        <li><span><b>Проценты</b> и простые задачи</span></li>
-        <li><span><b>Приветствия и разговор о себе</b></span></li>
-        <li><span><b>Простые факты</b> — столицы, понятия из школьной программы</span></li>
-        <li><span><b>Скорость</b> — отвечает почти мгновенно</span></li>
+      <div class="col good"><h4>Good at</h4><ul>
+        <li><span><b>Long arithmetic</b> — addition, subtraction, multiplication, with step-by-step working</span></li>
+        <li><span><b>Percentages</b> and simple word problems</span></li>
+        <li><span><b>Small talk</b> and questions about herself</span></li>
+        <li><span><b>Simple facts</b> — capitals, school-level concepts</span></li>
+        <li><span><b>Speed</b> — replies almost instantly</span></li>
       </ul></div>
-      <div class="col bad"><h4>Путается</h4><ul>
-        <li><span><b>Редкие факты</b> — легко перепутает автора книги или длину реки</span></li>
-        <li><span><b>Код</b> — иногда пишет верно, иногда выдумывает</span></li>
-        <li><span><b>Длинные ответы</b> — может начать ходить по кругу (сайт это обрывает)</span></li>
-        <li><span><b>Уравнения</b> — пока решает плохо</span></li>
-        <li><span><b>О себе</b> — её учили для приложения на Mac, поэтому она иногда уверена, что умеет рисовать и слышать голос</span></li>
+      <div class="col bad"><h4>Struggles with</h4><ul>
+        <li><span><b>Less common facts</b> — easily mixes up a book’s author or the longest river</span></li>
+        <li><span><b>Code</b> — sometimes right, sometimes invented</span></li>
+        <li><span><b>Long answers</b> — can start going in circles (the site cuts that off)</span></li>
+        <li><span><b>Equations</b> — not solving them well yet</span></li>
+        <li><span><b>English</b> — she understands it, but often replies in Russian</span></li><li><span><b>Herself</b> — she was trained for a Mac app, so she sometimes believes she can draw pictures and hear your voice</span></li>
       </ul></div>
     </div>
   </div></section>
 </main>
 
 <footer><div class="wrap">
-  <span>Nova Base · обучена с нуля, 2026</span>
+  <span>Nova Base · trained from scratch, 2026</span>
   <div class="links">
-    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Модель на Hugging Face</a>
+    <a href="https://huggingface.co/zyrex66/nova-base" target="_blank" rel="noopener">Model on Hugging Face</a>
     <a href="https://huggingface.co/spaces/zyrex66/nova-base" target="_blank" rel="noopener">Space</a>
     <a href="https://github.com/yar1kk666/nova-base" target="_blank" rel="noopener">GitHub</a>
   </div>
@@ -272,7 +273,7 @@ const $ = s => document.querySelector(s);
 const msgsEl = $("#msgs"), input = $("#input"), sendBtn = $("#send"), dot = $("#dot"), statusText = $("#statusText");
 let history = [], busy = false, ctrl = null, online = false;
 
-/* ---------- звёзды ---------- */
+/* ---------- stars ---------- */
 (() => {
   const c = $("#stars"), x = c.getContext("2d"); let W, H, S = [];
   function size() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
@@ -282,9 +283,9 @@ let history = [], busy = false, ctrl = null, online = false;
   addEventListener("resize", size); size(); draw();
 })();
 
-/* ---------- график loss ---------- */
+/* ---------- loss chart ---------- */
 (() => {
-  const pts = [[500,3.20],[1000,2.71],[1600,2.53],[1800,2.60],[2100,2.53],[2500,2.54],[2820,2.42],[3100,2.41],[3180,2.36],[3800,2.27]]; // реальные точки из журнала обучения
+  const pts = [[500,3.20],[1000,2.71],[1600,2.53],[1800,2.60],[2100,2.53],[2500,2.54],[2820,2.42],[3100,2.41],[3180,2.36],[3800,2.27]]; // real points from the training log
   const W = 640, H = 220, L = 40, R = 14, T = 14, B = 30, x0 = 0, x1 = 3814, y0 = 2.1, y1 = 3.4;
   const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
   const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
@@ -294,28 +295,28 @@ let history = [], busy = false, ctrl = null, online = false;
   const last = pts[pts.length - 1];
   $("#chart").innerHTML = `<defs><linearGradient id="lgr" x1="0" x2="1"><stop offset="0" stop-color="#ffd29a"/><stop offset=".45" stop-color="#ff7a45"/><stop offset="1" stop-color="#c45cff"/></linearGradient>
     <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></linearGradient></defs>${g}
-    <rect x="${X(3050)}" y="${T}" width="${X(3814) - X(3050)}" height="${H - T - B}" fill="rgba(139,123,255,.07)"/><text x="${X(3432)}" y="${T + 14}" fill="#8b7bff" font-size="11" text-anchor="middle" font-family="JetBrains Mono">спуск lr</text>
+    <rect x="${X(3050)}" y="${T}" width="${X(3814) - X(3050)}" height="${H - T - B}" fill="rgba(139,123,255,.07)"/><text x="${X(3432)}" y="${T + 14}" fill="#8b7bff" font-size="11" text-anchor="middle" font-family="JetBrains Mono">lr decay</text>
     <path d="${d} L ${X(last[0])} ${H - B} L ${X(pts[0][0])} ${H - B} Z" fill="url(#fill)"/>
     <path d="${d}" fill="none" stroke="url(#lgr)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="5" fill="#c45cff"/><text x="${X(last[0]) - 8}" y="${Y(last[1]) - 10}" fill="#eceaf4" font-size="12" text-anchor="end" font-family="JetBrains Mono">2.27</text>`;
 })();
 
-/* ---------- статус сервера ---------- */
+/* ---------- server status ---------- */
 function setStatus(kind, text) { dot.className = "dot " + kind; statusText.textContent = text; }
 async function ping(tries = 0) {
   try {
     const r = await fetch(API + "/api/health", {cache: "no-store", signal: AbortSignal.timeout(15000)});
     if (!r.ok) throw 0;
-    online = true; setStatus("on", "онлайн");
+    online = true; setStatus("on", "online");
   } catch {
     online = false;
-    if (tries < 40) { setStatus("wait", tries ? "просыпается… это бывает до минуты" : "подключаюсь…"); setTimeout(() => ping(tries + 1), 5000); }
-    else setStatus("off", "сервер недоступен — попробуйте позже");
+    if (tries < 40) { setStatus("wait", tries ? "waking up… this can take a minute" : "connecting…"); setTimeout(() => ping(tries + 1), 5000); }
+    else setStatus("off", "server unavailable — try again later");
   }
 }
 ping();
 
-/* ---------- отрисовка ---------- */
+/* ---------- rendering ---------- */
 const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function md(src) {
   const parts = src.split(/```/);
@@ -338,20 +339,20 @@ function split(raw) {
 function addUser(t) { const d = document.createElement("div"); d.className = "msg user"; d.textContent = t; msgsEl.appendChild(d); }
 function addBot() {
   const d = document.createElement("div"); d.className = "msg bot";
-  d.innerHTML = `<details class="think" hidden><summary>Размышления</summary><pre></pre></details><div class="body"><span class="typing"><i></i><i></i><i></i></span></div>`;
+  d.innerHTML = `<details class="think" hidden><summary>Thoughts</summary><pre></pre></details><div class="body"><span class="typing"><i></i><i></i><i></i></span></div>`;
   msgsEl.appendChild(d); return d;
 }
 function renderBot(el, raw, done) {
   const {think, ans, thinking} = split(raw);
   const det = el.querySelector(".think"), body = el.querySelector(".body");
-  if (think) { det.hidden = false; det.querySelector("pre").textContent = think; det.querySelector("summary").textContent = thinking ? "Думает…" : "Размышления"; if (thinking) det.open = true; else if (!done && det.dataset.closed !== "1") { det.open = false; det.dataset.closed = "1"; } }
+  if (think) { det.hidden = false; det.querySelector("pre").textContent = think; det.querySelector("summary").textContent = thinking ? "Thinking…" : "Thoughts"; if (thinking) det.open = true; else if (!done && det.dataset.closed !== "1") { det.open = false; det.dataset.closed = "1"; } }
   if (ans) { body.innerHTML = md(ans); if (!done) body.lastElementChild?.classList.add("cursor"); }
   else if (done) body.innerHTML = "<p style='color:var(--muted)'>…</p>";
 }
 const nearBottom = () => msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120;
 const toBottom = () => { msgsEl.scrollTop = msgsEl.scrollHeight; };
 
-/* ---------- отправка ---------- */
+/* ---------- sending ---------- */
 async function send(text) {
   text = text.trim(); if (!text || busy) return;
   $("#empty")?.remove();
@@ -363,7 +364,7 @@ async function send(text) {
   try {
     const r = await fetch(API + "/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({messages: history}), signal: ctrl.signal});
     if (!r.ok || !r.body) throw new Error("HTTP " + r.status);
-    if (!online) { online = true; setStatus("on", "онлайн"); }
+    if (!online) { online = true; setStatus("on", "online"); }
     const rd = r.body.getReader(), dec = new TextDecoder();
     while (true) {
       const {value, done} = await rd.read(); if (done) break;
@@ -374,21 +375,21 @@ async function send(text) {
     history.push({role: "assistant", content: split(raw).ans || raw});
   } catch (e) {
     if (e.name === "AbortError") { renderBot(el, raw, true); if (raw) history.push({role: "assistant", content: split(raw).ans || raw}); }
-    else { history.pop(); el.querySelector(".body").innerHTML = `<p style="color:#ff8f7a">Не получилось достучаться до модели — возможно, сервер ещё просыпается. Подождите минуту и отправьте снова.</p>`; ping(1); }
+    else { history.pop(); el.querySelector(".body").innerHTML = `<p style="color:#ff8f7a">Couldn’t reach the model — the server may still be waking up. Wait a minute and send again.</p>`; ping(1); }
   } finally { busy = false; ctrl = null; setBtn(); toBottom(); input.focus(); }
 }
 function setBtn() {
   sendBtn.innerHTML = busy ? `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
-  sendBtn.title = busy ? "Остановить" : "Отправить";
+  sendBtn.title = busy ? "Stop" : "Send";
   sendBtn.disabled = !busy && !input.value.trim();
 }
 function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; setBtn(); }
 $("#form").addEventListener("submit", e => { e.preventDefault(); busy ? ctrl?.abort() : send(input.value); });
 input.addEventListener("input", autosize);
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(input.value); } });
-document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => send(b.textContent)));
-$("#clear").addEventListener("click", () => { ctrl?.abort(); history = []; location.hash = "chat"; msgsEl.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.id = "empty"; e.innerHTML = `<div class="avatar" style="width:54px;height:54px;margin:0 auto"></div><h3>Новый разговор</h3><div>О чём поговорим?</div>`; msgsEl.appendChild(e); input.focus(); });
+document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => send(b.dataset.q || b.textContent)));
+$("#clear").addEventListener("click", () => { ctrl?.abort(); history = []; location.hash = "chat"; msgsEl.innerHTML = ""; const e = document.createElement("div"); e.className = "empty"; e.id = "empty"; e.innerHTML = `<div class="avatar" style="width:54px;height:54px;margin:0 auto"></div><h3>New conversation</h3><div>What shall we talk about?</div>`; msgsEl.appendChild(e); input.focus(); });
 setBtn();
 </script>
 </body>

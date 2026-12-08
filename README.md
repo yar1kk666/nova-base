@@ -1,28 +1,28 @@
 # Nova Base
 
-Маленькая языковая модель на **114 млн параметров**, обученная с нуля: свой токенизатор, предобучение на 2 млрд токенов (Google TPU v5e), обучение быть помощницей на 169 тыс. диалогов. Архитектура совместима с Qwen3.
+A small **114M-parameter** language model trained from scratch: its own tokenizer, pre-training on 2B tokens (Google TPU v5e), and assistant fine-tuning on 169K conversations. Qwen3-compatible architecture. Trained mostly on Russian text.
 
-- 🌐 Сайт: https://yar1kk666.github.io/nova-base/ · https://nova-base.yar1kk.workers.dev
-- 💬 Чат с моделью: https://zyrex66-nova-base.hf.space
-- 🤗 Веса: https://huggingface.co/zyrex66/nova-base
+- 🌐 Website: https://yar1kk666.github.io/nova-base/ · https://nova-base.yar1kk.workers.dev
+- 💬 Live chat server: https://zyrex66-nova-base.hf.space
+- 🤗 Weights: https://huggingface.co/zyrex66/nova-base
 
-## Что здесь
+## What's here
 
-| Папка | Что это |
+| Path | What it is |
 |---|---|
-| `index.html` | сайт (GitHub Pages и Cloudflare) — чат обращается к серверу на Hugging Face |
-| `space/` | сервер чата для Hugging Face Space: FastAPI + transformers на CPU, ответы потоком |
+| `index.html` | the website (GitHub Pages and Cloudflare); its chat talks to the Hugging Face server |
+| `space/` | the chat server for the Hugging Face Space: FastAPI + transformers on CPU, streamed replies |
 
-## Запустить локально
+## Run locally
 
 ```bash
 cd space
-pip install -r requirements.txt fastapi
+pip install -r requirements.txt
 MODEL_ID=zyrex66/nova-base uvicorn app:app --port 7860
 ```
 
-Откройте http://localhost:7860.
+Then open http://localhost:7860.
 
-## Честно
+## Honest note
 
-Это экспериментальная модель: хорошо считает столбиком и отвечает на простые вопросы, но путает факты, неуверенно пишет код и в длинных ответах может ходить по кругу.
+This is an experimental model: good at step-by-step arithmetic and simple questions, but it mixes up facts, writes shaky code, often replies in Russian, and can go in circles on long answers.
